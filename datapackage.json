@@ -1,0 +1,960 @@
+{
+  "name": "europe-business-bankruptcies",
+  "title": "Business Bankruptcies by Country in Europe",
+  "description": "Business bankruptcies and new business registrations in 34 European countries, by quarter since 2015. Bankruptcies are up about 40% since 2019 in France and 36% in Germany, but down in most other EU countries.",
+  "keywords": [
+    "business bankruptcies by country",
+    "bankruptcies in europe",
+    "corporate insolvencies germany",
+    "company insolvencies france",
+    "bankruptcy statistics",
+    "new business registrations",
+    "business failures by sector",
+    "eurostat bankruptcy index"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0. Source: Eurostat.",
+      "path": "https://ec.europa.eu/eurostat/web/main/help/copyright-notice"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Eurostat, Business registration and bankruptcy index by NACE Rev. 2 activity, quarterly data (sts_rb_q)",
+      "path": "https://ec.europa.eu/eurostat/databrowser/view/sts_rb_q/default/table"
+    },
+    {
+      "title": "Eurostat, Annual bankruptcies in absolute figures",
+      "path": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Quarterly_registrations_of_new_businesses_and_declarations_of_bankruptcies_-_statistics"
+    },
+    {
+      "title": "Eurostat, Enterprises by detailed NACE Rev. 2 activity and special aggregates (sbs_ovw_act), number of enterprises in 2021",
+      "path": "https://ec.europa.eu/eurostat/databrowser/view/sbs_ovw_act/default/table"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "quarterly",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 150,
+    "gate": {
+      "minRows": 34,
+      "key": "country",
+      "maxKeyLoss": 0,
+      "resources": {
+        "data/countries.csv": {
+          "minRows": 1360,
+          "key": [
+            "country",
+            "quarter"
+          ],
+          "dateField": "quarter_start",
+          "maxKeyLoss": 0
+        },
+        "data/annual-numbers.csv": {
+          "minRows": 250,
+          "key": [
+            "country",
+            "year"
+          ],
+          "dateField": "year",
+          "maxKeyLoss": 0
+        },
+        "data/sectors.csv": {
+          "minRows": 11600,
+          "key": [
+            "area",
+            "sector",
+            "quarter"
+          ],
+          "dateField": "quarter_start"
+        },
+        "data/european-union.csv": {
+          "minRows": 94,
+          "key": [
+            "area",
+            "quarter"
+          ],
+          "dateField": "quarter_start",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "path": "data/summary.csv",
+      "name": "summary",
+      "title": "Bankruptcies and new businesses compared with 2019, one row per country",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "country"
+        ],
+        "fields": [
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country name.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "iso2",
+            "type": "string",
+            "description": "Two-letter ISO country code. XK is the usual code for Kosovo."
+          },
+          {
+            "name": "iso3",
+            "type": "string",
+            "description": "Three-letter ISO country code. XKX is the usual code for Kosovo."
+          },
+          {
+            "name": "eu_member",
+            "type": "boolean",
+            "description": "Whether the country is a member of the European Union now."
+          },
+          {
+            "name": "bankruptcies_latest_quarter",
+            "type": "string",
+            "description": "Latest quarter with a bankruptcy figure."
+          },
+          {
+            "name": "bankruptcies_change_since_2019_pct",
+            "type": "number",
+            "description": "Average bankruptcy index over the latest four quarters of the dataset compared with the average of 2019, percent change. Blank without figures for 2019."
+          },
+          {
+            "name": "registrations_latest_quarter",
+            "type": "string",
+            "description": "Latest quarter with a registration figure."
+          },
+          {
+            "name": "registrations_change_since_2019_pct",
+            "type": "number",
+            "description": "Average registration index over the latest four quarters of the dataset compared with the average of 2019, percent change. Blank without figures for 2019."
+          },
+          {
+            "name": "bankruptcies_in_2019",
+            "type": "integer",
+            "description": "Number of businesses declared bankrupt in 2019. Blank where there is no figure."
+          },
+          {
+            "name": "numbers_latest_year",
+            "type": "integer",
+            "description": "Latest year with a yearly number."
+          },
+          {
+            "name": "bankruptcies_in_latest_year",
+            "type": "integer",
+            "description": "Number of businesses declared bankrupt in that year."
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/countries.csv",
+      "name": "countries",
+      "title": "Bankruptcy and registration index, one row per country and quarter",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "country",
+          "quarter"
+        ],
+        "fields": [
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country name.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "iso2",
+            "type": "string",
+            "description": "Two-letter ISO country code. XK is the usual code for Kosovo."
+          },
+          {
+            "name": "iso3",
+            "type": "string",
+            "description": "Three-letter ISO country code. XKX is the usual code for Kosovo."
+          },
+          {
+            "name": "eu_member",
+            "type": "boolean",
+            "description": "Whether the country is a member of the European Union now."
+          },
+          {
+            "name": "quarter",
+            "type": "string",
+            "description": "Calendar quarter, such as 2026-Q3.",
+            "constraints": {
+              "required": true,
+              "pattern": "^20\\d\\d-Q[1-4]$"
+            }
+          },
+          {
+            "name": "quarter_start",
+            "type": "date",
+            "description": "First day of the quarter."
+          },
+          {
+            "name": "bankruptcies_index",
+            "type": "number",
+            "description": "Businesses declared bankrupt, as an index: 100 is the average quarter of 2021, a very low year. Seasonally adjusted by Eurostat. Blank where there is no figure."
+          },
+          {
+            "name": "bankruptcies_vs_2019",
+            "type": "number",
+            "description": "The same index with the average quarter of 2019 set to 100, worked out by DataHub. 140 means 40% more than in 2019. Blank where there are no figures for 2019."
+          },
+          {
+            "name": "registrations_index",
+            "type": "number",
+            "description": "New businesses registered, as an index: 100 is the average quarter of 2021. Seasonally adjusted by Eurostat. Blank where there is no figure."
+          },
+          {
+            "name": "registrations_vs_2019",
+            "type": "number",
+            "description": "The same index with the average quarter of 2019 set to 100, worked out by DataHub. Blank where there are no figures for 2019."
+          },
+          {
+            "name": "bankruptcies_status",
+            "type": "string",
+            "description": "Eurostat's flags on the bankruptcy figure, in words. 'adjusted or filled in by Eurostat' is on most figures, because Eurostat did the seasonal adjustment."
+          },
+          {
+            "name": "registrations_status",
+            "type": "string",
+            "description": "Eurostat's flags on the registration figure, in words. 'adjusted or filled in by Eurostat' is on most figures, because Eurostat did the seasonal adjustment."
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/annual-numbers.csv",
+      "name": "annual-numbers",
+      "title": "Number of bankruptcies, one row per country and year",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "country",
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country name.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "iso2",
+            "type": "string",
+            "description": "Two-letter ISO country code. XK is the usual code for Kosovo."
+          },
+          {
+            "name": "iso3",
+            "type": "string",
+            "description": "Three-letter ISO country code. XKX is the usual code for Kosovo."
+          },
+          {
+            "name": "eu_member",
+            "type": "boolean",
+            "description": "Whether the country is a member of the European Union now."
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Calendar year.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "bankruptcies",
+            "type": "integer",
+            "description": "Businesses declared bankrupt during the year, number, on each country's own definition."
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/sectors.csv",
+      "name": "sectors",
+      "title": "Bankruptcy and registration index by sector, one row per area, sector and quarter",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "area",
+          "sector",
+          "quarter"
+        ],
+        "fields": [
+          {
+            "name": "area",
+            "type": "string",
+            "description": "Country, European Union or euro area.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "area_type",
+            "type": "string",
+            "description": "country, or group for the European Union and euro area.",
+            "constraints": {
+              "enum": [
+                "country",
+                "group"
+              ]
+            }
+          },
+          {
+            "name": "iso3",
+            "type": "string",
+            "description": "Three-letter ISO country code. Blank for groups."
+          },
+          {
+            "name": "sector",
+            "type": "string",
+            "description": "Part of the economy, from Eurostat's NACE sections: B-E, F, G, H, I, J, K-N, and P-S without S94.",
+            "constraints": {
+              "enum": [
+                "Industry",
+                "Construction",
+                "Trade",
+                "Transport",
+                "Hotels and restaurants",
+                "Information and communication",
+                "Finance, property and business services",
+                "Education, health, arts and other services"
+              ]
+            }
+          },
+          {
+            "name": "quarter",
+            "type": "string",
+            "description": "Calendar quarter, such as 2026-Q3.",
+            "constraints": {
+              "required": true,
+              "pattern": "^20\\d\\d-Q[1-4]$"
+            }
+          },
+          {
+            "name": "quarter_start",
+            "type": "date",
+            "description": "First day of the quarter."
+          },
+          {
+            "name": "bankruptcies_index",
+            "type": "number",
+            "description": "Businesses declared bankrupt, as an index: 100 is the average quarter of 2021, a very low year. Seasonally adjusted by Eurostat. Blank where there is no figure."
+          },
+          {
+            "name": "bankruptcies_vs_2019",
+            "type": "number",
+            "description": "The same index with the average quarter of 2019 set to 100, worked out by DataHub. 140 means 40% more than in 2019. Blank where there are no figures for 2019."
+          },
+          {
+            "name": "registrations_index",
+            "type": "number",
+            "description": "New businesses registered, as an index: 100 is the average quarter of 2021. Seasonally adjusted by Eurostat. Blank where there is no figure."
+          },
+          {
+            "name": "registrations_vs_2019",
+            "type": "number",
+            "description": "The same index with the average quarter of 2019 set to 100, worked out by DataHub. Blank where there are no figures for 2019."
+          },
+          {
+            "name": "bankruptcies_status",
+            "type": "string",
+            "description": "Eurostat's flags on the bankruptcy figure, in words. 'adjusted or filled in by Eurostat' is on most figures, because Eurostat did the seasonal adjustment."
+          },
+          {
+            "name": "registrations_status",
+            "type": "string",
+            "description": "Eurostat's flags on the registration figure, in words. 'adjusted or filled in by Eurostat' is on most figures, because Eurostat did the seasonal adjustment."
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/european-union.csv",
+      "name": "european-union",
+      "title": "Bankruptcy and registration index for the EU and euro area, one row per area and quarter",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "area",
+          "quarter"
+        ],
+        "fields": [
+          {
+            "name": "area",
+            "type": "string",
+            "description": "European Union (27 countries) or euro area (21 countries). The bankruptcy rise in both appears to be inflated by Greece and Spain; see the caveats on the page.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "quarter",
+            "type": "string",
+            "description": "Calendar quarter, such as 2026-Q3.",
+            "constraints": {
+              "required": true,
+              "pattern": "^20\\d\\d-Q[1-4]$"
+            }
+          },
+          {
+            "name": "quarter_start",
+            "type": "date",
+            "description": "First day of the quarter."
+          },
+          {
+            "name": "bankruptcies_index",
+            "type": "number",
+            "description": "Businesses declared bankrupt, as an index: 100 is the average quarter of 2021, a very low year. Seasonally adjusted by Eurostat. Blank where there is no figure."
+          },
+          {
+            "name": "bankruptcies_vs_2019",
+            "type": "number",
+            "description": "The same index with the average quarter of 2019 set to 100, worked out by DataHub. 140 means 40% more than in 2019. Blank where there are no figures for 2019."
+          },
+          {
+            "name": "registrations_index",
+            "type": "number",
+            "description": "New businesses registered, as an index: 100 is the average quarter of 2021. Seasonally adjusted by Eurostat. Blank where there is no figure."
+          },
+          {
+            "name": "registrations_vs_2019",
+            "type": "number",
+            "description": "The same index with the average quarter of 2019 set to 100, worked out by DataHub. Blank where there are no figures for 2019."
+          },
+          {
+            "name": "bankruptcies_status",
+            "type": "string",
+            "description": "Eurostat's flags on the bankruptcy figure, in words. 'adjusted or filled in by Eurostat' is on most figures, because Eurostat did the seasonal adjustment."
+          },
+          {
+            "name": "registrations_status",
+            "type": "string",
+            "description": "Eurostat's flags on the registration figure, in words. 'adjusted or filled in by Eurostat' is on most figures, because Eurostat did the seasonal adjustment."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "change-since-2019",
+      "title": "Bankruptcies are up 40% in France since 2019, but down in 14 of 19 countries",
+      "description": "Change in business bankruptcies between 2019 and the year to September 2026, for countries with at least 500 in 2019. Austria, Germany, Iceland and Belgium are up too; the rest are down, Latvia and Slovakia by more than half. Spain is left out because it changed how it collects the figures in 2021.",
+      "resources": [
+        "summary"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": {
+          "step": 24
+        },
+        "transform": [
+          {
+            "filter": "toNumber(datum.bankruptcies_in_2019) >= 500 && datum.country !== 'Spain'"
+          },
+          {
+            "filter": "isValid(datum.bankruptcies_change_since_2019_pct) && datum.bankruptcies_change_since_2019_pct !== ''"
+          },
+          {
+            "calculate": "(toNumber(datum.bankruptcies_change_since_2019_pct)) / 1",
+            "as": "v"
+          },
+          {
+            "calculate": "datum.country",
+            "as": "lab"
+          }
+        ],
+        "encoding": {
+          "y": {
+            "field": "lab",
+            "type": "nominal",
+            "title": null,
+            "sort": {
+              "field": "v",
+              "op": "max",
+              "order": "descending"
+            },
+            "axis": {
+              "ticks": false,
+              "domain": false,
+              "labelLimit": 220,
+              "labelFontSize": 12
+            }
+          },
+          "x": {
+            "field": "v",
+            "type": "quantitative",
+            "title": "Change in bankruptcies since 2019 (%)",
+            "axis": {
+              "tickCount": 6,
+              "grid": false
+            },
+            "scale": {
+              "domainMax": 50,
+              "domainMin": -70
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "color": {
+                "condition": {
+                  "test": {
+                    "field": "lab",
+                    "oneOf": [
+                      "France",
+                      "Austria",
+                      "Germany",
+                      "Iceland",
+                      "Belgium"
+                    ]
+                  },
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "lab",
+                  "title": "Country"
+                },
+                {
+                  "field": "v",
+                  "title": "Change in bankruptcies since 2019 (%)",
+                  "format": "+.0f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": {
+                "expr": "datum.v < 0 ? 'right' : 'left'"
+              },
+              "dx": {
+                "expr": "datum.v < 0 ? -5 : 5"
+              },
+              "fontSize": 12,
+              "color": "#111827"
+            },
+            "encoding": {
+              "text": {
+                "field": "v",
+                "type": "quantitative",
+                "format": "+.0f"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "germany-doubled",
+      "title": "German bankruptcies have doubled since their 2021 low and are the highest since at least 2015",
+      "description": "Business bankruptcies per quarter, with the 2019 average set to 100, seasonally adjusted. Germany reached 142 in the third quarter of 2026 and France 141. Italy and the Netherlands are still a little below their 2019 level. All four fell sharply during the pandemic, when governments gave firms extra support.",
+      "resources": [
+        "countries"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "filter": {
+              "field": "country",
+              "oneOf": [
+                "Germany",
+                "France",
+                "Italy",
+                "Netherlands"
+              ]
+            }
+          },
+          {
+            "filter": "isValid(datum.bankruptcies_vs_2019) && datum.bankruptcies_vs_2019 !== ''"
+          },
+          {
+            "calculate": "toDate(datum.quarter_start)",
+            "as": "x"
+          },
+          {
+            "calculate": "toNumber(datum.bankruptcies_vs_2019) / 1",
+            "as": "v"
+          },
+          {
+            "calculate": "datum.country === 'Germany' ? 'Germany' : datum.country === 'France' ? 'France' : datum.country === 'Italy' ? 'Italy' : datum.country === 'Netherlands' ? 'Netherlands' : ''",
+            "as": "lab"
+          },
+          {
+            "calculate": "datum.lab === 'Germany' ? -7 : datum.lab === 'France' ? 8 : datum.lab === 'Italy' ? 11 : datum.lab === 'Netherlands' ? -8 : 0",
+            "as": "ldy"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "x",
+            "type": "temporal",
+            "title": null,
+            "axis": {
+              "grid": false,
+              "tickCount": 8,
+              "format": "%Y"
+            },
+            "scale": {
+              "nice": false
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.5
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "title": "Bankruptcies (2019 average = 100)",
+                "scale": {
+                  "zero": true
+                },
+                "axis": {
+                  "tickCount": 6,
+                  "format": ",.0f"
+                }
+              },
+              "color": {
+                "field": "lab",
+                "type": "nominal",
+                "legend": null,
+                "scale": {
+                  "domain": [
+                    "Germany",
+                    "France",
+                    "Italy",
+                    "Netherlands"
+                  ],
+                  "range": [
+                    "#111827",
+                    "#2563eb",
+                    "#c2410c",
+                    "#8b929d"
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "lab",
+                  "title": "Series"
+                },
+                {
+                  "field": "x",
+                  "title": "Date",
+                  "type": "temporal",
+                  "format": "%Y"
+                },
+                {
+                  "field": "v",
+                  "title": "Bankruptcies (2019 average = 100)",
+                  "format": ".0f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "joinaggregate": [
+                  {
+                    "op": "max",
+                    "field": "x",
+                    "as": "lastx"
+                  }
+                ],
+                "groupby": [
+                  "lab"
+                ]
+              },
+              {
+                "filter": "datum.x - datum.lastx == 0"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "baseline": "middle",
+              "dx": 7,
+              "dy": {
+                "expr": "datum.ldy"
+              },
+              "fontSize": 13,
+              "fontWeight": "bold"
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "title": "Bankruptcies (2019 average = 100)",
+                "scale": {
+                  "zero": true
+                },
+                "axis": {
+                  "tickCount": 6,
+                  "format": ",.0f"
+                }
+              },
+              "text": {
+                "field": "lab"
+              },
+              "color": {
+                "field": "lab",
+                "type": "nominal",
+                "legend": null,
+                "scale": {
+                  "domain": [
+                    "Germany",
+                    "France",
+                    "Italy",
+                    "Netherlands"
+                  ],
+                  "range": [
+                    "#111827",
+                    "#2563eb",
+                    "#c2410c",
+                    "#8b929d"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "france-start-and-fail",
+      "title": "France is opening 48% more businesses than in 2019, and 40% more are going bankrupt",
+      "description": "New businesses registered and businesses declared bankrupt in France per quarter, with the 2019 average of each set to 100, seasonally adjusted. The percentages compare the year to September 2026 with 2019. The two lines show change, not size: they say nothing about how many firms open for each one that fails.",
+      "resources": [
+        "countries"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "filter": "datum.country === 'France'"
+          },
+          {
+            "fold": [
+              "registrations_vs_2019",
+              "bankruptcies_vs_2019"
+            ],
+            "as": [
+              "series",
+              "val"
+            ]
+          },
+          {
+            "filter": {
+              "field": "series",
+              "oneOf": [
+                "registrations_vs_2019",
+                "bankruptcies_vs_2019"
+              ]
+            }
+          },
+          {
+            "filter": "datum.val !== '' && isValid(datum.val)"
+          },
+          {
+            "filter": "isValid(datum.bankruptcies_vs_2019) && datum.bankruptcies_vs_2019 !== ''"
+          },
+          {
+            "calculate": "toDate(datum.quarter_start)",
+            "as": "x"
+          },
+          {
+            "calculate": "toNumber(datum.val) / 1",
+            "as": "v"
+          },
+          {
+            "calculate": "datum.series === 'registrations_vs_2019' ? 'New businesses' : datum.series === 'bankruptcies_vs_2019' ? 'Bankruptcies' : ''",
+            "as": "lab"
+          },
+          {
+            "calculate": "datum.lab === 'New businesses' ? 0 : datum.lab === 'Bankruptcies' ? 0 : 0",
+            "as": "ldy"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "x",
+            "type": "temporal",
+            "title": null,
+            "axis": {
+              "grid": false,
+              "tickCount": 8,
+              "format": "%Y"
+            },
+            "scale": {
+              "nice": false
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.5
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "title": "2019 average = 100",
+                "scale": {
+                  "zero": true
+                },
+                "axis": {
+                  "tickCount": 6,
+                  "format": ",.0f"
+                }
+              },
+              "color": {
+                "field": "lab",
+                "type": "nominal",
+                "legend": null,
+                "scale": {
+                  "domain": [
+                    "New businesses",
+                    "Bankruptcies"
+                  ],
+                  "range": [
+                    "#2563eb",
+                    "#111827"
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "lab",
+                  "title": "Series"
+                },
+                {
+                  "field": "x",
+                  "title": "Date",
+                  "type": "temporal",
+                  "format": "%Y"
+                },
+                {
+                  "field": "v",
+                  "title": "2019 average = 100",
+                  "format": ".0f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "joinaggregate": [
+                  {
+                    "op": "max",
+                    "field": "x",
+                    "as": "lastx"
+                  }
+                ],
+                "groupby": [
+                  "lab"
+                ]
+              },
+              {
+                "filter": "datum.x - datum.lastx == 0"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "baseline": "middle",
+              "dx": 7,
+              "dy": {
+                "expr": "datum.ldy"
+              },
+              "fontSize": 13,
+              "fontWeight": "bold"
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "title": "2019 average = 100",
+                "scale": {
+                  "zero": true
+                },
+                "axis": {
+                  "tickCount": 6,
+                  "format": ",.0f"
+                }
+              },
+              "text": {
+                "field": "lab"
+              },
+              "color": {
+                "field": "lab",
+                "type": "nominal",
+                "legend": null,
+                "scale": {
+                  "domain": [
+                    "New businesses",
+                    "Bankruptcies"
+                  ],
+                  "range": [
+                    "#2563eb",
+                    "#111827"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
