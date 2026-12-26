@@ -220,7 +220,7 @@
           {
             "name": "registrations_index",
             "type": "number",
-            "description": "New businesses registered, as an index: 100 is the average quarter of 2021. Seasonally adjusted by Eurostat. Blank where there is no figure."
+            "description": "New businesses registered, as an index: 100 is the average quarter of 2021. Seasonally adjusted by Eurostat. Blank where there is no figure. Eurostat gives 0 for Montenegro in the first quarter of 2026, which may mean no figure."
           },
           {
             "name": "registrations_vs_2019",
@@ -374,7 +374,7 @@
           {
             "name": "registrations_index",
             "type": "number",
-            "description": "New businesses registered, as an index: 100 is the average quarter of 2021. Seasonally adjusted by Eurostat. Blank where there is no figure."
+            "description": "New businesses registered, as an index: 100 is the average quarter of 2021. Seasonally adjusted by Eurostat. Blank where there is no figure. Eurostat gives 0 for Montenegro in the first quarter of 2026, which may mean no figure."
           },
           {
             "name": "registrations_vs_2019",

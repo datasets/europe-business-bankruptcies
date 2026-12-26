@@ -29,6 +29,7 @@ The quarterly figures are indexes, not counts. Eurostat sets the average of 2021
 - **Some countries start late**: Greece, Hungary, Sweden and others in 2021, Finland and North Macedonia in 2020. They have no comparison with 2019.
 - **A bankruptcy is a court declaration.** Some firms carry on afterwards, and many firms close without one.
 - **Recent quarters get revised.** Ireland and Albania have registrations only.
+- **Montenegro's registrations index is 0 in the first quarter of 2026**, in the country file (1 row) and in each of its 8 sector rows, between 157 the quarter before and 110 the quarter after. That is how Eurostat gives it (December 2026 download); it may mean no figure rather than no new businesses, so leave it out of averages and charts.
 
 ## Source and licence
 
